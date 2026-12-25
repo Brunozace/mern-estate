@@ -25,6 +25,8 @@ export const signin = async (req, res, next) => {
         const validPassword = bcryptjs.compareSync(password, validUser.password);
         if (!validPassword) return next(errorHandler(401, "Credenciales incorrectas"));
 
+        await User.updateOne({ _id: validUser._id }, { $set: { lastLoginAt: new Date() } });
+
         const token = jwt.sign({ id: validUser._id }, process.env.JWT_SECRET);
         const { password: pass, ...rest } = validUser._doc;
 
@@ -40,10 +42,23 @@ export const signin = async (req, res, next) => {
 
 export const google = async (req, res, next) => {
     try {
+        const incomingAvatar = req.body.photo || "";
         const user = await User.findOne({ email: req.body.email });
         if (user) {
-            const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
-            const { password, ...rest } = user._doc;
+            const updatedUser = await User.findByIdAndUpdate(
+                user._id,
+                {
+                    $set: {
+                        lastLoginAt: new Date(),
+                        avatar: incomingAvatar || user.avatar,
+                        username: user.username || req.body.name?.split(" ").join("").toLowerCase(),
+                    },
+                },
+                { new: true }
+            );
+
+            const token = jwt.sign({ id: updatedUser._id }, process.env.JWT_SECRET);
+            const { password, ...rest } = updatedUser._doc;
             return res.cookie("access_token", token, { httpOnly: true }).status(200).json(rest);
         } else {
             const generatedPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
@@ -52,7 +67,8 @@ export const google = async (req, res, next) => {
                 username: req.body.name.split(" ").join("").toLowerCase() + Math.random().toString(36).slice(-4),
                 email: req.body.email,
                 password: hashedPassword,
-                avatar: req.body.photo,
+                avatar: incomingAvatar,
+                lastLoginAt: new Date(),
             });
 
             await newUser.save();

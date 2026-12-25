@@ -13,6 +13,12 @@ const listingSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    propertyType: {
+        type: String,
+        enum: ["house", "apartment", "land"],
+        required: true,
+        default: "house",
+    },
     regularPrice: {
         type: Number,
         required: true,
@@ -52,6 +58,23 @@ const listingSchema = new mongoose.Schema({
     userRef: {
         type: String,
         required: true,
+    },
+    visibility: {
+        type: String,
+        enum: ['published', 'hidden'],
+        default: 'published',
+        index: true,
+    },
+    moderationHistory: {
+        type: [{
+            _id: false,
+            action: { type: String, enum: ['hidden', 'published'], required: true },
+            actor: { type: String, required: true },
+            reason: { type: String, required: true, maxlength: 300 },
+            at: { type: Date, required: true },
+        }],
+        default: undefined,
+        select: false,
     },
 }, { timestamps: true }
 );

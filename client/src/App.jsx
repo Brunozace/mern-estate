@@ -1,36 +1,66 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";  
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
 import Home from "./pages/Home";
-import SignIn from "./pages/SignIn";
-import SignUp from "./pages/SignUp";
-import About from "./pages/About";
-import Profile from "./pages/Profile";
 import Header from "./components/Header";
 import PrivateRoute from "./components/PrivateRoute";
-import CreateListing from "./pages/CreateListing";
-import Listing from "./pages/Listing";
-import UpdateListing from "./pages/UpdateListing";
-import Search from "./pages/Search";
+import TrafficTracker from "./components/TrafficTracker";
+import Info, { Footer } from "./components/Info";
+import { updateHead } from "./lib/seo";
 
-const App = () => {
+const SignIn = lazy(() => import("./pages/SignIn"));
+const SignUp = lazy(() => import("./pages/SignUp"));
+const About = lazy(() => import("./pages/About"));
+const Profile = lazy(() => import("./pages/Profile"));
+const CreateListing = lazy(() => import("./pages/CreateListing"));
+const Listing = lazy(() => import("./pages/Listing"));
+const UpdateListing = lazy(() => import("./pages/UpdateListing"));
+const Search = lazy(() => import("./pages/Search"));
+const Admin = lazy(() => import("./pages/Admin"));
+
+function Site() {
+  const { pathname, key } = useLocation();
+  const admin = /^\/admin(\/|$)/.test(pathname);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    updateHead(pathname);
+  }, [pathname]);
+  return (
+    <>
+      <TrafficTracker />
+      {!admin && <Header key={key} />}
+      <div id="contenido" tabIndex={-1} className={admin ? "" : "site"}>
+        <Suspense
+          fallback={
+            <p className="page-shell" role="status">
+              Cargando…
+            </p>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/sign-in" element={<SignIn />} />
+            <Route path="/sign-up" element={<SignUp />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/listing/:listingId" element={<Listing />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/admin/*" element={<Admin />} />
+            <Route element={<PrivateRoute />}>
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/create-listing" element={<CreateListing />} />
+              <Route path="/update-listing/:id" element={<UpdateListing />} />
+            </Route>
+            <Route path="*" element={<Info path={pathname} />} />
+          </Routes>
+        </Suspense>
+      </div>
+      {!admin && <Footer />}
+    </>
+  );
+}
+export default function App() {
   return (
     <BrowserRouter>
-    <Header />
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/sign-in" element={<SignIn />} />
-      <Route path="/sign-up" element={<SignUp />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/listing/:listingId" element={<Listing />} />
-      <Route path="/search" element={<Search />} />
-      <Route element={<PrivateRoute />}>
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/create-listing" element={<CreateListing />} />
-        <Route path="/update-listing/:id" element={<UpdateListing />} />
-      </Route>
-    </Routes>
-    
+      <Site />
     </BrowserRouter>
-  )
+  );
 }
-
-export default App

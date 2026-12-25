@@ -3,6 +3,7 @@ import { FaEnvelope, FaPhone } from 'react-icons/fa';
 
 const Contact = ({ listing }) => {
   const [landlord, setLandlord] = useState(null);
+  const [unavailable,setUnavailable]=useState(false);
   const [copyFeedback, setCopyFeedback] = useState('');
 
   useEffect(() => {
@@ -13,10 +14,10 @@ const Contact = ({ listing }) => {
         });
         const data = await res.json();
 
-        if (data.success === false) return;
+        if (!res.ok || data.success === false) {setUnavailable(true);return;}
         setLandlord(data);
-      } catch (error) {
-        console.log(error.message);
+      } catch {
+        setUnavailable(true);
       }
     };
 
@@ -35,15 +36,15 @@ const Contact = ({ listing }) => {
     }
   };
 
-  if (!landlord) return null;
+  if (!landlord) return <p role="status">{unavailable?'No hay datos de contacto disponibles.':'Cargando contacto…'}</p>;
 
   return (
-    <div className="glass-panel rounded-[28px] p-6">
+    <div className="contact-info glass-panel rounded-[28px] p-6">
       <div className="mb-5">
         <p className="text-xs font-bold uppercase tracking-[0.28em] text-emerald-700">
           Contacto directo
         </p>
-        <h3 className="mt-2 text-2xl font-bold text-slate-900">Habla con el corredor</h3>
+        <h3 className="mt-2 text-2xl font-bold text-slate-900">Habla con el anunciante</h3>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           {landlord.username} publicó esta propiedad. Usa estos datos para coordinar visita,
           solicitar documentos o resolver dudas sobre {listing.name.toLowerCase()}.
@@ -60,7 +61,7 @@ const Contact = ({ listing }) => {
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
                 Correo
               </p>
-              <p className="truncate font-semibold text-slate-800">{landlord.email}</p>
+              <p className="font-semibold text-slate-800"><a className="underline" href={'mailto:'+encodeURIComponent(landlord.email).replace('%40','@')}>{landlord.email}</a></p>
             </div>
           </div>
           <button
@@ -98,7 +99,7 @@ const Contact = ({ listing }) => {
         </div>
       </div>
 
-      {copyFeedback && <p className="mt-4 text-sm font-semibold text-emerald-700">{copyFeedback}</p>}
+      {copyFeedback && <p role="status" className="mt-4 text-sm font-semibold text-emerald-700">{copyFeedback}</p>}
     </div>
   );
 };

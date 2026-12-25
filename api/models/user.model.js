@@ -25,6 +25,11 @@ const userSchema = new mongoose.Schema(
             default: "",
             trim: true,
         },
+        lastLoginAt: {
+            type: Date,
+            default: null,
+            select: false,
+        },
     },
     { timestamps: true }
 );

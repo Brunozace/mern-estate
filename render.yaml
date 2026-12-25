@@ -1,0 +1,32 @@
+# Preparation only: creating this Blueprint starts an internet-facing service.
+# Resolve the security launch blockers in DEPLOYMENT.md before using real data.
+services:
+  - type: web
+    name: doble-gestion
+    runtime: node
+    plan: free
+    autoDeployTrigger: off
+    buildCommand: npm ci --omit=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Trust only the adjacent proxy; re-evaluate if adding another proxy/CDN.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: MONGO
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      # Public browser configuration, baked into the build (not server secrets).
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: VITE_CLOUDINARY_UPLOAD_PRESET
+        sync: false

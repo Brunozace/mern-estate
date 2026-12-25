@@ -14,6 +14,11 @@ const OAuth = () => {
       const provider = new GoogleAuthProvider();
       const auth = getAuth(app);
       const result = await signInWithPopup(auth, provider);
+      const googlePhoto =
+        result.user.photoURL ||
+        result.user.providerData?.[0]?.photoURL ||
+        result.user.reloadUserInfo?.photoUrl ||
+        '';
 
       const res = await fetch('/api/auth/google', {
         method: 'POST',
@@ -24,7 +29,7 @@ const OAuth = () => {
         body: JSON.stringify({
           name: result.user.displayName,
           email: result.user.email,
-          photo: result.user.photoURL,
+          photo: googlePhoto,
         }),
       });
 

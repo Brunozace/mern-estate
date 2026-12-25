@@ -14,6 +14,7 @@ const CreateListing = () => {
     name: '',
     description: '',
     address: '',
+    propertyType: 'house',
     type: 'sale',
     parking: false,
     furnished: false,
@@ -62,7 +63,7 @@ const CreateListing = () => {
     }
 
     if (files.length + formData.imageUrls.length > 6) {
-      setImageUploadError('Solo puedes subir un maximo de 6 imagenes');
+      setImageUploadError('Solo puedes subir un maximo de 6 imágenes');
       return;
     }
 
@@ -79,7 +80,7 @@ const CreateListing = () => {
       setFiles([]);
     } catch (err) {
       console.error('Cloudinary upload error:', err);
-      setImageUploadError(err?.message || 'La carga de imagenes fallo.');
+      setImageUploadError(err?.message || 'La carga de imágenes fallo.');
     } finally {
       setUploading(false);
     }
@@ -99,6 +100,14 @@ const CreateListing = () => {
       setFormData((prev) => ({
         ...prev,
         type: id,
+      }));
+      return;
+    }
+
+    if (id === 'house' || id === 'apartment' || id === 'land') {
+      setFormData((prev) => ({
+        ...prev,
+        propertyType: id,
       }));
       return;
     }
@@ -169,15 +178,15 @@ const CreateListing = () => {
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-emerald-700">
             Nuevo anuncio
           </p>
-          <h1 className="mt-3 text-4xl font-bold text-slate-900">Presenta una propiedad con nivel profesional</h1>
+          <h1 className="mt-3 text-4xl font-bold text-slate-900">Publicar propiedad</h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
-            Describe bien el inmueble, carga imagenes limpias y destaca lo que hace que valga la
+            Describe bien el inmueble, carga imágenes limpias y destaca lo que hace que valga la
             pena una visita.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-8">
             <div className="grid gap-5">
-              <input
+              <label className="field-name" htmlFor="name">Título del anuncio</label><input
                 type="text"
                 placeholder="Título del anuncio"
                 className="field-shell"
@@ -189,7 +198,7 @@ const CreateListing = () => {
                 value={formData.name}
               />
 
-              <textarea
+              <label className="field-name" htmlFor="description">Descripción del anuncio</label><textarea
                 placeholder="Descripción del anuncio"
                 className="field-shell min-h-[150px] resize-none"
                 id="description"
@@ -198,7 +207,7 @@ const CreateListing = () => {
                 value={formData.description}
               />
 
-              <input
+              <label className="field-name" htmlFor="address">Ubicación</label><input
                 type="text"
                 placeholder="Ubicación"
                 className="field-shell"
@@ -214,6 +223,42 @@ const CreateListing = () => {
                 Tipo y atributos
               </p>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <label
+                  className={`${optionBase} ${formData.propertyType === 'house' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
+                >
+                  <input
+                    type="checkbox"
+                    id="house"
+                    className="h-4 w-4 accent-emerald-700"
+                    onChange={handleChange}
+                    checked={formData.propertyType === 'house'}
+                  />
+                  Casa
+                </label>
+                <label
+                  className={`${optionBase} ${formData.propertyType === 'apartment' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
+                >
+                  <input
+                    type="checkbox"
+                    id="apartment"
+                    className="h-4 w-4 accent-emerald-700"
+                    onChange={handleChange}
+                    checked={formData.propertyType === 'apartment'}
+                  />
+                  Departamento
+                </label>
+                <label
+                  className={`${optionBase} ${formData.propertyType === 'land' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
+                >
+                  <input
+                    type="checkbox"
+                    id="land"
+                    className="h-4 w-4 accent-emerald-700"
+                    onChange={handleChange}
+                    checked={formData.propertyType === 'land'}
+                  />
+                  Terreno
+                </label>
                 <label
                   className={`${optionBase} ${formData.type === 'sale' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
                 >
@@ -312,7 +357,7 @@ const CreateListing = () => {
 
               <label className="soft-card rounded-[24px] p-4">
                 <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                  Precio normal
+                  Precio normal (UF)
                 </span>
                 <input
                   type="number"
@@ -329,7 +374,7 @@ const CreateListing = () => {
               {formData.offer && (
                 <label className="soft-card rounded-[24px] p-4">
                   <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                    Precio oferta
+                    Precio de oferta (UF)
                   </span>
                   <input
                     type="number"
@@ -363,7 +408,7 @@ const CreateListing = () => {
                 <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-500">
                   Galeria visual
                 </p>
-                <h2 className="mt-2 text-2xl font-bold text-slate-900">La primera imagen vende el anuncio</h2>
+                <h2 className="mt-2 text-2xl font-bold text-slate-900">Fotografías</h2>
               </div>
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-700 text-white">
                 <FaCloudUploadAlt className="text-xl" />
@@ -371,7 +416,7 @@ const CreateListing = () => {
             </div>
 
             <p className="mt-4 text-sm leading-6 text-slate-600">
-              Usa hasta 6 imagenes. Prioriza portada limpia, buena luz y encuadres que expliquen el
+              Usa hasta 6 imágenes. Prioriza portada limpia, buena luz y encuadres que expliquen el
               espacio.
             </p>
 
@@ -395,7 +440,7 @@ const CreateListing = () => {
             </div>
 
             {imageUploadError && (
-              <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+              <p role="alert" className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
                 {imageUploadError}
               </p>
             )}

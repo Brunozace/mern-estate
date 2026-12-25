@@ -15,6 +15,7 @@ const UpdateListing = () => {
     name: '',
     description: '',
     address: '',
+    propertyType: 'house',
     type: 'sale',
     parking: false,
     furnished: false,
@@ -31,7 +32,7 @@ const UpdateListing = () => {
 
   useEffect(() => {
     const fetchListing = async () => {
-      const res = await fetch(`/api/listing/get/${params.id}`);
+      const res = await fetch(`/api/listing/own/${params.id}`, { credentials: 'include' });
       const data = await res.json();
 
       if (data.success === false) {
@@ -79,7 +80,7 @@ const UpdateListing = () => {
     }
 
     if (files.length + formData.imageUrls.length > 6) {
-      setImageUploadError('Solo puedes subir un maximo de 6 imagenes');
+      setImageUploadError('Solo puedes subir un maximo de 6 imágenes');
       return;
     }
 
@@ -95,7 +96,7 @@ const UpdateListing = () => {
       }));
       setFiles([]);
     } catch (err) {
-      setImageUploadError(err?.message || 'La carga de imagenes fallo.');
+      setImageUploadError(err?.message || 'La carga de imágenes fallo.');
     } finally {
       setUploading(false);
     }
@@ -115,6 +116,14 @@ const UpdateListing = () => {
       setFormData((prev) => ({
         ...prev,
         type: id,
+      }));
+      return;
+    }
+
+    if (id === 'house' || id === 'apartment' || id === 'land') {
+      setFormData((prev) => ({
+        ...prev,
+        propertyType: id,
       }));
       return;
     }
@@ -190,20 +199,20 @@ const UpdateListing = () => {
               <p className="text-xs font-bold uppercase tracking-[0.3em] text-emerald-700">
                 Edicion
               </p>
-              <h1 className="mt-2 text-4xl font-bold text-slate-900">Refina la presentacion del anuncio</h1>
+              <h1 className="mt-2 text-4xl font-bold text-slate-900">Editar propiedad</h1>
             </div>
           </div>
 
           <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-600">
-            Ajusta texto, imagenes y precio para mantener la propiedad competitiva y consistente
+            Ajusta texto, imágenes y precio para mantener la propiedad competitiva y consistente
             con el resto del catalogo.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-8">
             <div className="grid gap-5">
-              <input
+              <label className="field-name" htmlFor="name">Título del anuncio</label><input
                 type="text"
-                placeholder="Titulo del anuncio"
+                placeholder="Título del anuncio"
                 className="field-shell"
                 id="name"
                 maxLength={62}
@@ -213,8 +222,8 @@ const UpdateListing = () => {
                 value={formData.name}
               />
 
-              <textarea
-                placeholder="Descripcion del anuncio"
+              <label className="field-name" htmlFor="description">Descripción del anuncio</label><textarea
+                placeholder="Descripción del anuncio"
                 className="field-shell min-h-[150px] resize-none"
                 id="description"
                 required
@@ -222,9 +231,9 @@ const UpdateListing = () => {
                 value={formData.description}
               />
 
-              <input
+              <label className="field-name" htmlFor="address">Ubicación</label><input
                 type="text"
-                placeholder="Ubicacion"
+                placeholder="Ubicación"
                 className="field-shell"
                 id="address"
                 required
@@ -238,6 +247,42 @@ const UpdateListing = () => {
                 Tipo y atributos
               </p>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <label
+                  className={`${optionBase} ${formData.propertyType === 'house' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
+                >
+                  <input
+                    type="checkbox"
+                    id="house"
+                    className="h-4 w-4 accent-emerald-700"
+                    onChange={handleChange}
+                    checked={formData.propertyType === 'house'}
+                  />
+                  Casa
+                </label>
+                <label
+                  className={`${optionBase} ${formData.propertyType === 'apartment' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
+                >
+                  <input
+                    type="checkbox"
+                    id="apartment"
+                    className="h-4 w-4 accent-emerald-700"
+                    onChange={handleChange}
+                    checked={formData.propertyType === 'apartment'}
+                  />
+                  Departamento
+                </label>
+                <label
+                  className={`${optionBase} ${formData.propertyType === 'land' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
+                >
+                  <input
+                    type="checkbox"
+                    id="land"
+                    className="h-4 w-4 accent-emerald-700"
+                    onChange={handleChange}
+                    checked={formData.propertyType === 'land'}
+                  />
+                  Terreno
+                </label>
                 <label
                   className={`${optionBase} ${formData.type === 'sale' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
                 >
@@ -336,7 +381,7 @@ const UpdateListing = () => {
 
               <label className="soft-card rounded-[24px] p-4">
                 <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                  Precio normal
+                  Precio normal (UF)
                 </span>
                 <input
                   type="number"
@@ -353,7 +398,7 @@ const UpdateListing = () => {
               {formData.offer && (
                 <label className="soft-card rounded-[24px] p-4">
                   <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                    Precio oferta
+                    Precio de oferta (UF)
                   </span>
                   <input
                     type="number"
@@ -395,7 +440,7 @@ const UpdateListing = () => {
             </div>
 
             <p className="mt-4 text-sm leading-6 text-slate-600">
-              Reemplaza imagenes flojas, mejora portada y mantén un maximo de 6 para conservar ritmo visual.
+              Reemplaza imágenes flojas, mejora portada y mantén un maximo de 6 para conservar ritmo visual.
             </p>
 
             <div className="mt-6 flex flex-col gap-4 sm:flex-row">
@@ -418,7 +463,7 @@ const UpdateListing = () => {
             </div>
 
             {imageUploadError && (
-              <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+              <p role="alert" className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
                 {imageUploadError}
               </p>
             )}

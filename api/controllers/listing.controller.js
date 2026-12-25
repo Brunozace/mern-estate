@@ -1,5 +1,6 @@
 import Listing from "../models/listing.model.js";
 import { errorHandler } from "../utils/error.js";
+import { listingInput } from '../utils/listingInput.js';
 
 export const createListing = async (req, res, next) => {
     try {
@@ -12,7 +13,7 @@ export const createListing = async (req, res, next) => {
         }
 
         const listing = await Listing.create({
-            ...req.body,
+            ...listingInput(req.body),
             userRef: req.user.id,
         });
         return res.status(201).json(listing);
@@ -26,7 +27,7 @@ export const getListing = async (req, res, next) => {
     try {
         const listing = await Listing.findById(req.params.id);
 
-        if (!listing) {
+        if (!listing || listing.visibility === 'hidden') {
             return next(errorHandler(404, "Anuncio no encontrado"));
         }
 
@@ -49,6 +50,9 @@ export const getListings = async (req, res, next) => {
         const parking = req.query.parking === undefined || req.query.parking === 'false'
             ? { $in: [false, true] }
             : req.query.parking;
+        const propertyType = req.query.propertyType === undefined || req.query.propertyType === 'all'
+            ? null
+            : req.query.propertyType;
         const type = req.query.type === undefined || req.query.type === 'all'
             ? { $in: ['sale', 'rent'] }
             : req.query.type;
@@ -58,7 +62,8 @@ export const getListings = async (req, res, next) => {
             : 'createdAt';
         const order = req.query.order === 'asc' ? 'asc' : 'desc';
 
-        const listings = await Listing.find({
+        const filters = {
+            visibility: { $ne: 'hidden' },
             $or: [
                 { name: { $regex: searchTerm, $options: 'i' } },
                 { description: { $regex: searchTerm, $options: 'i' } },
@@ -68,7 +73,13 @@ export const getListings = async (req, res, next) => {
             furnished,
             parking,
             type,
-        })
+        };
+
+        if (propertyType) {
+            filters.propertyType = propertyType;
+        }
+
+        const listings = await Listing.find(filters)
             .sort({ [sort]: order })
             .limit(limit)
             .skip(startIndex);
@@ -110,12 +121,23 @@ export const updateListing = async (req, res, next) => {
     }
 
     try {
-        const updatedListing = await Listing.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true }
+        const updatedListing = await Listing.findOneAndUpdate(
+            { _id: req.params.id, userRef: req.user.id },
+            { $set: listingInput(req.body) },
+            { new: true, runValidators: true }
         );
+        if (!updatedListing) return next(errorHandler(404, 'Anuncio no encontrado'));
         res.status(200).json(updatedListing);
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getOwnedListing = async (req, res, next) => {
+    try {
+        const listing = await Listing.findOne({ _id: req.params.id, userRef: req.user.id });
+        if (!listing) return next(errorHandler(404, 'Anuncio no encontrado'));
+        res.json(listing);
     } catch (error) {
         next(error);
     }

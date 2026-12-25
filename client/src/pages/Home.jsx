@@ -1,187 +1,285 @@
-import { useEffect, useState } from 'react';
-import { FaArrowRight, FaBolt, FaBuilding, FaKey, FaShieldAlt } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
-import ListingItem from '../components/ListingItem';
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  FaSearch,
+  FaArrowRight,
+  FaMapMarkerAlt,
+  FaTree,
+  FaCity,
+  FaWater,
+  FaMountain,
+} from "react-icons/fa";
+import ListingItem from "../components/ListingItem";
 
-const Home = () => {
-  const [offerListings, setOfferListings] = useState([]);
-  const [rentListings, setRentListings] = useState([]);
-  const [saleListings, setSaleListings] = useState([]);
+const types = [
+  ["house", "Casas", "Espacios para toda la familia"],
+  ["apartment", "Departamentos", "Vida urbana y conectividad"],
+  ["land", "Terrenos", "Sitios para tu proyecto"],
+];
+const places = [
+  "Concepción",
+  "San Pedro de la Paz",
+  "Chiguayante",
+  "Hualpén",
+  "Talcahuano",
+];
+const blocks = [
+  [
+    "offer=true",
+    "oferta",
+    "Ver todas las ofertas",
+    "Explora los anuncios con descuento en el Gran Concepción.",
+  ],
+  [
+    "type=sale",
+    "venta",
+    "Explorar ventas",
+    "Casas, departamentos y sitios disponibles para comprar en Concepción y sus alrededores.",
+  ],
+  [
+    "type=rent",
+    "arriendo",
+    "Explorar arriendos",
+    "Encuentra un espacio para vivir en las comunas del Gran Concepción.",
+  ],
+];
 
-  useEffect(() => {
-    const fetchOfferListings = async () => {
-      try {
-        const res = await fetch('/api/listing/get?offer=true&limit=4');
-        const data = await res.json();
-        setOfferListings(data);
-        fetchRentListings();
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    const fetchRentListings = async () => {
-      try {
-        const res = await fetch('/api/listing/get?type=rent&limit=4');
-        const data = await res.json();
-        setRentListings(data);
-        fetchSaleListings();
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    const fetchSaleListings = async () => {
-      try {
-        const res = await fetch('/api/listing/get?type=sale&limit=4');
-        const data = await res.json();
-        setSaleListings(data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-
-    fetchOfferListings();
-  }, []);
-
-  const sections = [
-    {
-      title: 'Ofertas recientes',
-      description: 'Propiedades con mejor precio para acelerar la decisión.',
-      link: '/search?offer=true',
-      linkLabel: 'Ver más ofertas',
-      listings: offerListings,
-    },
-    {
-      title: 'Arriendos recientes',
-      description: 'Departamentos y casas listos para mudanza inmediata.',
-      link: '/search?type=rent',
-      linkLabel: 'Ver más arriendos',
-      listings: rentListings,
-    },
-    {
-      title: 'Ventas recientes',
-      description: 'Inmuebles listos para inversion o vivienda familiar.',
-      link: '/search?type=sale',
-      linkLabel: 'Ver más ventas',
-      listings: saleListings,
-    },
-  ];
-
+function Finder() {
+  const [type, setType] = useState("sale");
+  const navigate = useNavigate();
+  function submit(e) {
+    e.preventDefault();
+    const params = new URLSearchParams(new FormData(e.target));
+    params.set("type", type);
+    navigate("/search?" + params);
+  }
   return (
-    <main className="pb-20">
-      <section className="page-shell pt-6">
-        <div className="glass-panel relative overflow-hidden rounded-[36px] px-6 py-8 md:px-10 md:py-12">
-          <div className="absolute -right-24 top-8 h-52 w-52 rounded-full bg-emerald-200/60 blur-3xl" />
-          <div className="absolute -left-16 bottom-0 h-56 w-56 rounded-full bg-orange-200/60 blur-3xl" />
+    <form className="finder" onSubmit={submit}>
+      <div className="tabs">
+        {[
+          ["sale", "Comprar"],
+          ["rent", "Arrendar"],
+        ].map(([key, label]) => (
+          <button
+            type="button"
+            key={key}
+            aria-pressed={type === key}
+            onClick={() => setType(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <label>
+        Ubicación o palabra clave
+        <input
+          name="searchTerm"
+          placeholder="Ej. San Pedro de la Paz, Lomas, Chiguayante"
+        />
+      </label>
+      <label>
+        Tipo de propiedad
+        <select name="propertyType">
+          <option value="all">Todos</option>
+          {types.map(([k, t]) => (
+            <option key={k} value={k}>
+              {t}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="cta">
+        <FaSearch />
+        Buscar propiedades
+      </button>
+    </form>
+  );
+}
 
-          <div className="relative grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.35em] text-emerald-700">
-                Mercado inmobiliario
-              </p>
-              <h1 className="mt-5 max-w-3xl text-4xl font-bold leading-tight text-slate-900 md:text-6xl">
-                Propiedades con presencia, contexto y una experiencia que inspira confianza.
-              </h1>
-              <p className="mt-6 max-w-2xl text-base leading-7 text-slate-600 md:text-lg">
-                Doble Gestion Propiedades concentra oportunidades reales de venta y arriendo en
-                un espacio claro, elegante y facil de recorrer desde cualquier dispositivo.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <Link
-                  to="/search"
-                  className="inline-flex items-center justify-center gap-3 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white shadow-xl shadow-slate-900/15 hover:-translate-y-0.5 hover:bg-emerald-700"
-                >
-                  Comencemos
-                  <FaArrowRight />
-                </Link>
-                <Link
-                  to="/about"
-                  className="inline-flex items-center justify-center rounded-full border border-slate-300 px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-slate-700 hover:border-emerald-600 hover:text-emerald-700"
-                >
-                  Conocenos 
-                </Link>
-              </div>
-
-              
-            </div>
-
-            <div className="grid gap-4">
-              <div className="soft-card rounded-[30px] p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.26em] text-slate-500">
-                  Qué mejora esta experiencia
-                </p>
-                <div className="mt-5 space-y-4">
-                  {[
-                    [FaBolt, 'Búsqueda ágil', 'Filtros claros y respuestas rapidas para comparar opciones.'],
-                    [FaShieldAlt, 'Confianza visual', 'Presentacion consistente para que cada anuncio se vea serio.'],
-                    [FaKey, 'Contacto directo', 'Datos del anunciante disponibles sin friccion innecesaria.'],
-                    [FaBuilding, 'Oferta real', 'Ventas, arriendos y promociones visibles para todos los usuarios.'],
-                  ].map(([Icon, title, text]) => (
-                    <div key={title} className="flex items-start gap-4 rounded-[22px] bg-slate-50 p-4">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-700 text-white">
-                        <Icon />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-slate-900">{title}</h3>
-                        <p className="mt-1 text-sm leading-6 text-slate-600">{text}</p>
-                      </div>
-                    </div>
-                  ))}
+function Inventory() {
+  const [groups, setGroups] = useState(null);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.allSettled(
+      blocks.map(async ([query]) => {
+        const res = await fetch("/api/listing/get?" + query + "&limit=3", {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw Error();
+        return res.json();
+      }),
+    ).then((results) => {
+      if (!controller.signal.aborted) setGroups(results);
+    });
+    return () => controller.abort();
+  }, [retry]);
+  if (!groups)
+    return (
+      <p role="status" className="wrap band">
+        Cargando propiedades…
+      </p>
+    );
+  const failed = groups.some((g) => g.status === "rejected");
+  return (
+    <>
+      {groups.map(({ value: items }, i) => {
+        if (!items?.length) return null;
+        const [query, title, action, desc] = blocks[i];
+        return (
+          <section key={query} className={"band listings row" + i}>
+            <div className="wrap">
+              <div className="section-title">
+                <div>
+                  <h2>Propiedades en {title}</h2>
+                  <p>{desc}</p>
                 </div>
+                <Link to={"/search?" + query}>
+                  {action} <FaArrowRight />
+                </Link>
+              </div>
+              <div className="cards">
+                {items.map((item) => (
+                  <ListingItem key={item._id} listing={item} />
+                ))}
               </div>
             </div>
-          </div>
+          </section>
+        );
+      })}
+      {failed ? (
+        <div role="alert" className="wrap band">
+          No pudimos cargar todos los anuncios.{" "}
+          <button
+            className="underline"
+            onClick={() => {
+              setGroups(null);
+              setRetry(retry + 1);
+            }}
+          >
+            Reintentar
+          </button>
         </div>
-      </section>
-
-      <section className="page-shell mt-12">
-        <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-emerald-700">
-              Descubre
-            </p>
-            <h2 className="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">
-              Seleccion para compradores y arrendatarios
-            </h2>
+      ) : (
+        groups.every((g) => !g.value.length) && (
+          <div className="wrap band">
+            <h2>Aún no hay anuncios publicados</h2>
+            <Link className="more" to="/search">
+              Explorar el buscador →
+            </Link>
           </div>
-          <p className="max-w-xl text-sm leading-6 text-slate-600">
-            Cada bloque responde a una intención distinta: encontrar oportunidad, mudarse rapido o
-            invertir con criterio.
+        )
+      )}
+    </>
+  );
+}
+
+export function Intro({ about = false }) {
+  const Heading = about ? "h1" : "h2";
+  return (
+    <section className="wrap intro band">
+      <img
+        src="/dg11.webp"
+        loading={about ? "eager" : "lazy"}
+        alt="Interior de madera con ventanales al jardín"
+      />
+      <div>
+        <Heading>
+          Gestión inmobiliaria clara y cercana en el Gran Concepción
+        </Heading>
+        <p>
+          En Doble Gestión Propiedades conectamos a quienes buscan una vivienda
+          con quienes quieren vender o arrendar. Explora cada propiedad, compara
+          sus características y conversa directamente con el anunciante.
+        </p>
+        <Link className="outline-link" to={about ? "/search" : "/about"}>
+          {about ? "Explorar propiedades" : "Conocer más sobre nosotros"}{" "}
+          <FaArrowRight />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
+  return (
+    <main className="home">
+      <section className="wrap hero">
+        <div>
+          <h1>Encuentra tu próximo hogar en Concepción</h1>
+          <p>
+            Descubre casas, departamentos y terrenos en venta y arriendo en
+            Concepción, San Pedro de la Paz y todo el Gran Concepción.
           </p>
+          <Finder />
         </div>
-
-        <div className="space-y-14">
-          {sections.map((section) =>
-            section.listings && section.listings.length > 0 ? (
-              <div key={section.title}>
-                <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                  <div>
-                    <h3 className="text-2xl font-bold text-slate-900">{section.title}</h3>
-                    <p className="mt-1 text-sm text-slate-600">{section.description}</p>
-                  </div>
-                  <Link
-                    className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-emerald-700 hover:text-slate-900"
-                    to={section.link}
-                  >
-                    {section.linkLabel}
-                    <FaArrowRight />
-                  </Link>
+        <picture className="self-stretch min-w-0">
+          <source media="(max-width: 800px)" srcSet="/hero-small.webp" />
+          <img
+          className="hero-img"
+          fetchPriority="high"
+          src="/dg1.webp"
+          alt="Casa contemporánea de madera entre árboles"
+        /></picture>
+      </section>
+      <section className="white">
+        <div className="wrap categories">
+          <h2>Explorar por tipo de propiedad</h2>
+          <div className="tiles">
+            {types.map(([key, label, desc], i) => (
+              <Link key={key} to={"/search?propertyType=" + key}>
+                <img src={"/dg" + (i + 2) + ".webp"} alt="" loading="lazy" />
+                <div>
+                  <h3>{label}</h3>
+                  <p>{desc}</p>
                 </div>
-
-                <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                  {section.listings.map((listing) => (
-                    <ListingItem listing={listing} key={listing._id} />
-                  ))}
-                </div>
-              </div>
-            ) : null
-          )}
+                <FaArrowRight />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
+      <Inventory />
+      <section className="wrap band places">
+        <h2>Explora el Gran Concepción por comuna</h2>
+        <p>
+          Busca el nombre de la comuna en la dirección, el título o la
+          descripción.
+        </p>
+        <div>
+          {places.map((name, i) => {
+            const Icon = [FaCity, FaTree, FaMountain, FaWater, FaMapMarkerAlt][
+              i
+            ];
+            return (
+              <Link
+                key={name}
+                to={"/search?searchTerm=" + encodeURIComponent(name)}
+              >
+                <Icon />
+                {name}
+                <small>Buscar anuncios →</small>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+      <div className="white">
+        <Intro />
+      </div>
+      <div className="dark">
+        <section className="wrap band section-title">
+          <div>
+            <h2>
+              ¿Buscas una propiedad o necesitas ayuda para vender la tuya?
+            </h2>
+            <p>Conoce cómo contactar al anunciante o publicar tu propiedad.</p>
+          </div>
+          <Link className="cta" to="/contacto">
+            Cómo contactar <FaArrowRight />
+          </Link>
+        </section>
+      </div>
     </main>
   );
-};
-
-export default Home;
+}
