@@ -14,11 +14,7 @@ const OAuth = () => {
       const provider = new GoogleAuthProvider();
       const auth = getAuth(app);
       const result = await signInWithPopup(auth, provider);
-      const googlePhoto =
-        result.user.photoURL ||
-        result.user.providerData?.[0]?.photoURL ||
-        result.user.reloadUserInfo?.photoUrl ||
-        '';
+      const idToken = await result.user.getIdToken();
 
       const res = await fetch('/api/auth/google', {
         method: 'POST',
@@ -26,14 +22,11 @@ const OAuth = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          name: result.user.displayName,
-          email: result.user.email,
-          photo: googlePhoto,
-        }),
+        body: JSON.stringify({ idToken }),
       });
 
       const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Google sign-in failed');
       dispatch(signInSuccess(data));
       navigate('/');
     } catch (error) {

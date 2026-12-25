@@ -42,8 +42,14 @@ test('Admin dashboard integration with an isolated, verified local database', { 
       assert.equal((await request('/api/admin' + path, { cookie: ownerCookie })).status, 401);
     }
     const google = await request('/api/auth/google', { method: 'POST', body: { email: owner.email, name: 'Synthetic name' } });
-    assert.equal(google.status, 200); // Known ordinary-login issue, intentionally not repaired in this feature.
-    assert.equal((await request('/api/admin/overview', { cookie: google.cookie.split(';')[0] })).status, 401);
+    assert.equal(google.status, 401);
+    assert.equal(google.cookie, null);
+    for (const idToken of [null, 17, {}, 'not-a-firebase-token']) {
+      const rejected = await request('/api/auth/google', { method: 'POST', body: { idToken, email: owner.email } });
+      assert.equal(rejected.status, 401);
+      assert.equal(rejected.cookie, null);
+    }
+    assert.equal((await User.countDocuments({ email: owner.email })), 1);
   });
 
   await t.test('requires configured credentials, valid types and a same-origin request header', async () => {

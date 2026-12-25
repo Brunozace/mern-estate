@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
             required: false,
             unique: true,
         },
+        googleUid: { type: String, unique: true, sparse: true, select: false, immutable: true },
         password: {
             type: String,
             required: true,
