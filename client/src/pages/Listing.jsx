@@ -12,7 +12,7 @@ import {
 } from "react-icons/fa";
 import { useSelector } from "react-redux";
 
-import { Navigation, Keyboard, A11y } from "swiper/modules";
+import { Navigation, Keyboard, A11y, Virtual } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css/bundle";
 import { useParams } from "react-router-dom";
@@ -117,7 +117,9 @@ const Listing = () => {
           <section className="page-shell pt-6">
             <div className="relative overflow-hidden rounded-[38px]">
               <Swiper
-                modules={[Navigation, Keyboard, A11y]}
+                key={listing._id}
+                modules={[Navigation, Keyboard, A11y, Virtual]}
+                virtual
                 navigation
                 rewind
                 keyboard={{ enabled: true }}
@@ -128,7 +130,7 @@ const Listing = () => {
                 }}
               >
                 {galleryImages.map((url, index) => (
-                  <SwiperSlide key={index}>
+                  <SwiperSlide key={index} virtualIndex={index}>
                     <Photo
                       src={url}
                       priority={index === 0}

@@ -111,6 +111,10 @@ test('Admin dashboard integration with an isolated, verified local database', { 
     }
     assert.equal((await update({ currency: 'USD' })).status, 400);
     assert.equal((await Listing.findById(otherListing.data._id)).currency, 'CLP');
+    const photos = Array.from({ length: 20 }, (_, i) => `https://example.invalid/${i}.webp`);
+    assert.equal((await update({ imageUrls: photos })).status, 200);
+    assert.equal((await update({ imageUrls: [...photos, photos[0]] })).status, 400);
+    assert.deepEqual((await Listing.findById(otherListing.data._id)).imageUrls, photos);
     await Listing.collection.updateOne({ _id: stored._id }, { $unset: { currency: 1 } });
     const sorted = await request('/api/listing/get?sort=regularPrice&order=asc');
     assert.deepEqual(sorted.data.map(item => item.currency), ['CLP', 'UF']);

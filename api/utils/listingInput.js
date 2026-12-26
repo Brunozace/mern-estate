@@ -17,8 +17,8 @@ export function listingInput(body) {
       throw errorHandler(400, 'Moneda inválida');
     }
     if (field === 'imageUrls') {
-      if (!Array.isArray(value) || value.length < 1 || value.length > 6 || value.some(url => typeof url !== 'string' || url.length > 2048)) {
-        throw errorHandler(400, 'Incluye entre una y seis imágenes válidas');
+      if (!Array.isArray(value) || value.length < 1 || value.length > 20 || value.some(url => typeof url !== 'string' || url.length > 2048 || url.startsWith('blob:'))) {
+        throw errorHandler(400, 'Incluye entre 1 y 20 imágenes válidas');
       }
     } else if (value === null || !['string', 'number', 'boolean'].includes(typeof value)) {
       throw errorHandler(400, `Valor inválido: ${field}`);

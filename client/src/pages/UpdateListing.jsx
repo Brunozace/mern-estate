@@ -3,14 +3,12 @@ import { useEffect, useState } from 'react';
 import { FaCheckCircle, FaCloudUploadAlt, FaPenFancy, FaTrashAlt } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router-dom';
 
-const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-const CLOUDINARY_FOLDER = 'mern-estate';
+import { useListingPhotos } from '../lib/useListingPhotos';
+import { photoLimit } from '../lib/listingPhotos';
 
 const UpdateListing = () => {
   const params = useParams();
   const navigate = useNavigate();
-  const [files, setFiles] = useState([]);
   const [formData, setFormData] = useState({
     imageUrls: [],
     name: '',
@@ -27,8 +25,8 @@ const UpdateListing = () => {
     regularPrice: 50,
     discountPrice: 0,
   });
-  const [imageUploadError, setImageUploadError] = useState('');
-  const [uploading, setUploading] = useState(false);
+  const { addPhotos, removePhoto, savePhotos, progress, imageUploadError } =
+    useListingPhotos(formData, setFormData);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -47,69 +45,6 @@ const UpdateListing = () => {
 
     fetchListing();
   }, [params.id]);
-
-  const storeImage = async (file) =>
-    new Promise((resolve, reject) => {
-      const uploadData = new FormData();
-      uploadData.append('file', file);
-      uploadData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-      uploadData.append('folder', CLOUDINARY_FOLDER);
-
-      fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
-        method: 'POST',
-        body: uploadData,
-      })
-        .then(async (res) => {
-          const data = await res.json();
-          if (!res.ok) {
-            reject(new Error(data.error?.message || 'Cloudinary upload failed'));
-            return;
-          }
-          resolve(data.secure_url);
-        })
-        .catch(reject);
-    });
-
-  const handleImageSubmit = async () => {
-    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
-      setImageUploadError('Falta configurar Cloudinary en client/.env');
-      return;
-    }
-
-    if (files.length === 0) {
-      setImageUploadError('Selecciona al menos una imagen');
-      return;
-    }
-
-    if (files.length + formData.imageUrls.length > 6) {
-      setImageUploadError('Solo puedes subir un maximo de 6 imágenes');
-      return;
-    }
-
-    try {
-      setUploading(true);
-      setImageUploadError('');
-
-      const urls = await Promise.all([...files].map((file) => storeImage(file)));
-
-      setFormData((prev) => ({
-        ...prev,
-        imageUrls: prev.imageUrls.concat(urls),
-      }));
-      setFiles([]);
-    } catch (err) {
-      setImageUploadError(err?.message || 'La carga de imágenes fallo.');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleRemoveImage = (index) => {
-    setFormData((prev) => ({
-      ...prev,
-      imageUrls: prev.imageUrls.filter((_, i) => i !== index),
-    }));
-  };
 
   const handleChange = (e) => {
     const { id, checked, value, type } = e.target;
@@ -146,6 +81,7 @@ const UpdateListing = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading || progress) return;
 
     if (formData.imageUrls.length < 1) {
       setError('Debes subir al menos una imagen');
@@ -161,13 +97,14 @@ const UpdateListing = () => {
       setLoading(true);
       setError(false);
 
+      const imageUrls = await savePhotos();
       const res = await fetch(`/api/listing/update/${params.id}`, {
         method: 'POST',
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, imageUrls }),
       });
 
       const data = await res.json();
@@ -403,7 +340,7 @@ const UpdateListing = () => {
             </div>
 
             <button
-              disabled={loading || uploading}
+              disabled={loading || Boolean(progress)}
               className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-slate-900 px-6 py-4 text-sm font-bold uppercase tracking-[0.2em] text-white shadow-xl shadow-slate-900/15 hover:-translate-y-0.5 hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <FaCheckCircle />
@@ -429,27 +366,20 @@ const UpdateListing = () => {
             </div>
 
             <p className="mt-4 text-sm leading-6 text-slate-600">
-              Reemplaza imágenes flojas, mejora portada y mantén un maximo de 6 para conservar ritmo visual.
+              {formData.imageUrls.length} de {photoLimit} fotos. La primera será la portada.
+              Las fotos se optimizan automáticamente y se suben al guardar.
             </p>
-
-            <div className="mt-6 flex flex-col gap-4 sm:flex-row">
-              <input
-                type="file"
-                id="images"
-                accept="image/*"
-                multiple
-                className="field-shell"
-                onChange={(e) => setFiles(e.target.files)}
-              />
-              <button
-                type="button"
-                onClick={handleImageSubmit}
-                disabled={uploading}
-                className="rounded-2xl border border-emerald-700 px-5 py-4 text-sm font-bold uppercase tracking-[0.18em] text-emerald-700 hover:bg-emerald-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {uploading ? 'Subiendo...' : 'Subir'}
-              </button>
-            </div>
+            <input
+              type="file"
+              id="images"
+              aria-label="Agregar fotos"
+              accept="image/*"
+              multiple
+              disabled={loading || Boolean(progress) || formData.imageUrls.length >= photoLimit}
+              className="field-shell mt-4"
+              onChange={addPhotos}
+            />
+            {progress && <p role="status" className="mt-3 text-sm font-semibold">{progress}</p>}
 
             {imageUploadError && (
               <p role="alert" className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
@@ -465,7 +395,7 @@ const UpdateListing = () => {
                 className="soft-card flex items-center justify-between gap-4 rounded-[28px] p-4"
               >
                 <div className="flex items-center gap-4">
-                  <img src={url} alt="listing" className="h-24 w-24 rounded-[20px] object-cover" />
+                  <img loading="lazy" src={url} alt="" className="h-24 w-24 rounded-[20px] object-cover" />
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-500">
                       Imagen {index + 1}
@@ -477,7 +407,9 @@ const UpdateListing = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleRemoveImage(index)}
+                  disabled={loading || Boolean(progress)}
+                  aria-label={`Eliminar foto ${index + 1}`}
+                  onClick={() => removePhoto(index)}
                   className="flex h-11 w-11 items-center justify-center rounded-2xl border border-red-200 text-red-600 hover:bg-red-50"
                 >
                   <FaTrashAlt />
