@@ -86,6 +86,8 @@ function Finder() {
               {t}
             </option>
           ))}
+          <option value="storage">Bodegas</option>
+          <option value="warehouse">Galpones</option>
         </select>
       </label>
       <button className="cta">

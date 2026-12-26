@@ -49,7 +49,7 @@ export function publicHtml(app, file) {
     const item = id
       ? await Listing.findOne({ ...visible, _id: id })
           .select(
-            "name description address type imageUrls regularPrice discountPrice offer",
+            "name description address type imageUrls currency regularPrice discountPrice offer",
           )
           .lean()
       : null;
@@ -122,7 +122,7 @@ export function publicHtml(app, file) {
         (item
           ? "<p>" +
             escape(item.address) +
-            " · UF " +
+            (item.currency === "CLP" ? " · CLP " : " · UF ") +
             Number(price).toLocaleString("es-CL") +
             "</p>"
           : "") +

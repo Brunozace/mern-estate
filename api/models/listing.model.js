@@ -15,10 +15,11 @@ const listingSchema = new mongoose.Schema({
     },
     propertyType: {
         type: String,
-        enum: ["house", "apartment", "land"],
+        enum: ["house", "apartment", "land", "storage", "warehouse"],
         required: true,
         default: "house",
     },
+    currency: { type: String, enum: ["UF", "CLP"], default: "UF", required: true },
     regularPrice: {
         type: Number,
         required: true,

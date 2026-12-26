@@ -1,3 +1,4 @@
+import { propertyTypes } from '../lib/propertyTypes';
 import { useEffect, useState } from 'react';
 import { FaCheckCircle, FaCloudUploadAlt, FaPenFancy, FaTrashAlt } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -16,6 +17,7 @@ const UpdateListing = () => {
     description: '',
     address: '',
     propertyType: 'house',
+    currency: 'UF',
     type: 'sale',
     parking: false,
     furnished: false,
@@ -40,7 +42,7 @@ const UpdateListing = () => {
         return;
       }
 
-      setFormData(data);
+      setFormData({ currency: 'UF', ...data });
     };
 
     fetchListing();
@@ -120,7 +122,7 @@ const UpdateListing = () => {
       return;
     }
 
-    if (id === 'house' || id === 'apartment' || id === 'land') {
+    if (Object.hasOwn(propertyTypes, id)) {
       setFormData((prev) => ({
         ...prev,
         propertyType: id,
@@ -247,42 +249,21 @@ const UpdateListing = () => {
                 Tipo y atributos
               </p>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <label
-                  className={`${optionBase} ${formData.propertyType === 'house' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
-                >
-                  <input
-                    type="checkbox"
-                    id="house"
-                    className="h-4 w-4 accent-emerald-700"
-                    onChange={handleChange}
-                    checked={formData.propertyType === 'house'}
-                  />
-                  Casa
-                </label>
-                <label
-                  className={`${optionBase} ${formData.propertyType === 'apartment' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
-                >
-                  <input
-                    type="checkbox"
-                    id="apartment"
-                    className="h-4 w-4 accent-emerald-700"
-                    onChange={handleChange}
-                    checked={formData.propertyType === 'apartment'}
-                  />
-                  Departamento
-                </label>
-                <label
-                  className={`${optionBase} ${formData.propertyType === 'land' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
-                >
-                  <input
-                    type="checkbox"
-                    id="land"
-                    className="h-4 w-4 accent-emerald-700"
-                    onChange={handleChange}
-                    checked={formData.propertyType === 'land'}
-                  />
-                  Terreno
-                </label>
+                {Object.entries(propertyTypes).map(([key, label]) => (
+                  <label key={key} className={optionBase + (formData.propertyType === key
+                    ? ' border-emerald-600 bg-emerald-50'
+                    : ' border-slate-200 bg-white/80')}>
+                    <input
+                      type="radio"
+                      name="propertyType"
+                      id={key}
+                      className="h-4 w-4 accent-emerald-700"
+                      onChange={handleChange}
+                      checked={formData.propertyType === key}
+                    />
+                    {label}
+                  </label>
+                ))}
                 <label
                   className={`${optionBase} ${formData.type === 'sale' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white/80'}`}
                 >
@@ -354,7 +335,7 @@ const UpdateListing = () => {
                 <input
                   type="number"
                   id="bedrooms"
-                  min="1"
+                  min="0"
                   max="10"
                   required
                   className="field-shell mt-3"
@@ -370,7 +351,7 @@ const UpdateListing = () => {
                 <input
                   type="number"
                   id="bathrooms"
-                  min="1"
+                  min="0"
                   max="10"
                   required
                   className="field-shell mt-3"
@@ -379,14 +360,22 @@ const UpdateListing = () => {
                 />
               </label>
 
+              <label className="soft-card col-span-full rounded-[24px] p-4">
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">Moneda</span>
+                <select id="currency" className="field-shell mt-3" value={formData.currency} onChange={handleChange}>
+                  <option value="UF">UF — Unidad de Fomento</option>
+                  <option value="CLP">CLP — Pesos chilenos</option>
+                </select>
+              </label>
+
               <label className="soft-card rounded-[24px] p-4">
                 <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                  Precio normal (UF)
+                  Precio normal ({formData.currency})
                 </span>
                 <input
                   type="number"
                   id="regularPrice"
-                  min="50"
+                  min="1"
                   max="10000000000000"
                   required
                   className="field-shell mt-3"
@@ -398,7 +387,7 @@ const UpdateListing = () => {
               {formData.offer && (
                 <label className="soft-card rounded-[24px] p-4">
                   <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                    Precio de oferta (UF)
+                    Precio de oferta ({formData.currency})
                   </span>
                   <input
                     type="number"

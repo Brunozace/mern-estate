@@ -1,3 +1,4 @@
+import { propertyTypes } from '../lib/propertyTypes';
 import { useEffect, useState } from "react";
 import { FaSearch, FaSlidersH } from "react-icons/fa";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -29,9 +30,7 @@ const Search = () => {
   const labels = {
     sale: "Venta",
     rent: "Arriendo",
-    house: "Casa",
-    apartment: "Departamento",
-    land: "Terreno",
+    ...propertyTypes,
     offer: "Oferta",
     parking: "Estacionamiento",
     furnished: "Amoblado",
@@ -116,9 +115,7 @@ const Search = () => {
 
     if (
       id === "anyPropertyType" ||
-      id === "house" ||
-      id === "apartment" ||
-      id === "land"
+      Object.hasOwn(propertyTypes, id)
     ) {
       setSidebarData((prev) => ({
         ...prev,
@@ -309,42 +306,21 @@ const Search = () => {
                   />
                   Todas
                 </label>
-                <label
-                  className={`${optionBase} ${sidebarData.propertyType === "house" ? "border-emerald-600 bg-emerald-50" : "border-slate-200 bg-white/80"}`}
-                >
-                  <input
-                    type="checkbox"
-                    id="house"
-                    className="h-4 w-4 accent-emerald-700"
-                    onChange={handleChange}
-                    checked={sidebarData.propertyType === "house"}
-                  />
-                  Casa
-                </label>
-                <label
-                  className={`${optionBase} ${sidebarData.propertyType === "apartment" ? "border-emerald-600 bg-emerald-50" : "border-slate-200 bg-white/80"}`}
-                >
-                  <input
-                    type="checkbox"
-                    id="apartment"
-                    className="h-4 w-4 accent-emerald-700"
-                    onChange={handleChange}
-                    checked={sidebarData.propertyType === "apartment"}
-                  />
-                  Departamento
-                </label>
-                <label
-                  className={`${optionBase} ${sidebarData.propertyType === "land" ? "border-emerald-600 bg-emerald-50" : "border-slate-200 bg-white/80"}`}
-                >
-                  <input
-                    type="checkbox"
-                    id="land"
-                    className="h-4 w-4 accent-emerald-700"
-                    onChange={handleChange}
-                    checked={sidebarData.propertyType === "land"}
-                  />
-                  Terreno
-                </label>
+                {Object.entries(propertyTypes).map(([key, label]) => (
+                  <label key={key} className={optionBase + (sidebarData.propertyType === key
+                    ? ' border-emerald-600 bg-emerald-50'
+                    : ' border-slate-200 bg-white/80')}>
+                    <input
+                      type="radio"
+                      name="propertyType"
+                      id={key}
+                      className="h-4 w-4 accent-emerald-700"
+                      onChange={handleChange}
+                      checked={sidebarData.propertyType === key}
+                    />
+                    {label}
+                  </label>
+                ))}
               </div>
             </div>
 
@@ -404,10 +380,10 @@ const Search = () => {
                 value={`${sidebarData.sort}_${sidebarData.order}`}
               >
                 <option value="regularPrice_desc">
-                  Precio de mayor a menor
+                  Precio por moneda de mayor a menor
                 </option>
                 <option value="regularPrice_asc">
-                  Precio de menor a mayor
+                  Precio por moneda de menor a mayor
                 </option>
                 <option value="createdAt_desc">Más recientes</option>
                 <option value="createdAt_asc">Más antiguos</option>

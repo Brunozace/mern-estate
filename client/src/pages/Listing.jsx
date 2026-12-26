@@ -1,3 +1,4 @@
+import { propertyTypes } from '../lib/propertyTypes';
 import { updateHead } from "../lib/seo";
 import ListingItem, { Photo } from "../components/ListingItem";
 import { useEffect, useState } from "react";
@@ -90,14 +91,7 @@ const Listing = () => {
     (Number(listing?.regularPrice) || 0) - displayPrice,
     0,
   );
-  const propertyTypeLabel =
-    listing?.propertyType === "apartment"
-      ? "Departamento"
-      : listing?.propertyType === "land"
-        ? "Terreno"
-        : listing?.propertyType === "house"
-          ? "Casa"
-          : "Propiedad";
+  const propertyTypeLabel = propertyTypes[listing?.propertyType] || "Propiedad";
 
   return (
     <main className="pb-16">
@@ -125,6 +119,7 @@ const Listing = () => {
               <Swiper
                 modules={[Navigation, Keyboard, A11y]}
                 navigation
+                rewind
                 keyboard={{ enabled: true }}
                 a11y={{
                   prevSlideMessage: "Foto anterior",
@@ -196,7 +191,7 @@ const Listing = () => {
                         Precio
                       </p>
                       <p className="mt-2 font-['Space_Grotesk'] text-4xl font-bold">
-                        UF {displayPrice.toLocaleString("es-CL")}
+                        {listing.currency || "UF"} {displayPrice.toLocaleString("es-CL")}
                       </p>
                       {listing.type === "rent" && (
                         <p className="mt-2 text-sm text-white/70">por mes</p>
@@ -213,7 +208,7 @@ const Listing = () => {
                     </span>
                     {listing.offer && (
                       <span className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-bold uppercase tracking-[0.18em] text-emerald-800">
-                        UF {discountValue.toLocaleString("es-CL")} de descuento
+                        {listing.currency || "UF"} {discountValue.toLocaleString("es-CL")} de descuento
                       </span>
                     )}
                   </div>
@@ -238,13 +233,13 @@ const Listing = () => {
                     {[
                       [
                         FaBed,
-                        listing.bedrooms > 1
+                        listing.bedrooms === 0 ? "Sin habitaciones" : listing.bedrooms > 1
                           ? `${listing.bedrooms} habitaciones`
                           : `${listing.bedrooms} habitación`,
                       ],
                       [
                         FaBath,
-                        listing.bathrooms > 1
+                        listing.bathrooms === 0 ? "Sin baños" : listing.bathrooms > 1
                           ? `${listing.bathrooms} baños`
                           : `${listing.bathrooms} baño`,
                       ],

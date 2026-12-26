@@ -1,7 +1,7 @@
 import { errorHandler } from './error.js';
 
 const editable = [
-  'name', 'description', 'address', 'propertyType', 'regularPrice', 'discountPrice',
+  'name', 'description', 'address', 'propertyType', 'currency', 'regularPrice', 'discountPrice',
   'bedrooms', 'bathrooms', 'parking', 'furnished', 'type', 'offer', 'imageUrls',
 ];
 
@@ -13,6 +13,9 @@ export function listingInput(body) {
   for (const field of editable) {
     if (!Object.hasOwn(body, field)) continue;
     const value = body[field];
+    if (field === 'currency' && !['UF', 'CLP'].includes(value)) {
+      throw errorHandler(400, 'Moneda inválida');
+    }
     if (field === 'imageUrls') {
       if (!Array.isArray(value) || value.length < 1 || value.length > 6 || value.some(url => typeof url !== 'string' || url.length > 2048)) {
         throw errorHandler(400, 'Incluye entre una y seis imágenes válidas');

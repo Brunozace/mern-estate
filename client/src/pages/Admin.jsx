@@ -273,7 +273,7 @@ function Overview({ data, openOwner }) {
                   <span className="admin-recent-text">
                     <strong>{listing.name}</strong>
                     <span>
-                      UF {formatNumber(listing.regularPrice)} ·{" "}
+                      {listing.currency || "UF"} {formatNumber(listing.regularPrice)} ·{" "}
                       {listing.type === "rent" ? "Arriendo" : "Venta"}
                     </span>
                   </span>
@@ -388,7 +388,7 @@ function Listings({ data, page, setPage, onModerate }) {
                     <small>{listing.owner?.email || "Sin correo"}</small>
                   </td>
                   <td className="admin-nowrap">
-                    UF {formatNumber(listing.regularPrice)}
+                    {listing.currency || "UF"} {formatNumber(listing.regularPrice)}
                     <small>
                       {listing.type === "rent" ? "Arriendo" : "Venta"}
                     </small>

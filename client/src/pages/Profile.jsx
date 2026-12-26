@@ -455,7 +455,7 @@ const Profile = () => {
                         <p className="mt-1 text-xs font-semibold text-amber-700">Oculto por administración · puedes seguir editándolo</p>
                       )}
                       <p className="mt-2 text-sm text-slate-500">
-                        UF {getListingPrice(listing).toLocaleString('es-CL')}
+                        {listing.currency || "UF"} {getListingPrice(listing).toLocaleString('es-CL')}
                       </p>
                     </div>
                   </Link>

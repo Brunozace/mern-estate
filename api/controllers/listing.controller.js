@@ -79,7 +79,20 @@ export const getListings = async (req, res, next) => {
             filters.propertyType = propertyType;
         }
 
-        const listings = await Listing.find(filters)
+        const query = Listing.find(filters);
+        if (sort === 'regularPrice') {
+            // Older records store UF prices without a currency field.
+            const listings = await Listing.aggregate([
+                { $match: query.cast(Listing) },
+                { $set: { currency: { $ifNull: ['$currency', 'UF'] } } },
+                { $sort: { currency: 1, regularPrice: order === 'asc' ? 1 : -1, _id: 1 } },
+                { $skip: startIndex },
+                { $limit: limit },
+                { $project: { moderationHistory: 0 } },
+            ]);
+            return res.json(listings);
+        }
+        const listings = await query
             .sort({ [sort]: order })
             .limit(limit)
             .skip(startIndex);

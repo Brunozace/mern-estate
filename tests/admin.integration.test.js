@@ -97,6 +97,24 @@ test('Admin dashboard integration with an isolated, verified local database', { 
     assert.equal(stored.userRef, ownerId); assert.equal(stored.visibility, 'published'); assert.equal(stored.moderationHistory, undefined);
     const otherListing = await request('/api/listing/create', { method: 'POST', cookie: otherCookie, body: { ...syntheticListing, name: 'Departamento de otra persona' } });
     assert.equal(otherListing.status, 201);
+    assert.equal(created.data.currency, 'UF');
+    const update = body => request('/api/listing/update/' + otherListing.data._id, {
+      method: 'POST', cookie: otherCookie, body,
+    });
+    for (const propertyType of ['storage', 'warehouse']) {
+      const result = await update({ propertyType, currency: 'CLP', regularPrice: 850000 });
+      assert.equal(result.status, 200);
+      const search = await request('/api/listing/get?propertyType=' + propertyType);
+      assert.equal(search.data.length, 1);
+      assert.equal(search.data[0].currency, 'CLP');
+      assert.equal(search.data[0].regularPrice, 850000);
+    }
+    assert.equal((await update({ currency: 'USD' })).status, 400);
+    assert.equal((await Listing.findById(otherListing.data._id)).currency, 'CLP');
+    await Listing.collection.updateOne({ _id: stored._id }, { $unset: { currency: 1 } });
+    const sorted = await request('/api/listing/get?sort=regularPrice&order=asc');
+    assert.deepEqual(sorted.data.map(item => item.currency), ['CLP', 'UF']);
+    assert.ok(sorted.data.every(item => !('moderationHistory' in item)));
   });
 
   await t.test('paginates and searches users without leaking password hashes or session material', async () => {

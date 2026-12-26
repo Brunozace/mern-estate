@@ -45,7 +45,7 @@ export async function getAdminOverview(req, res) {
     User.countDocuments({ lastLoginAt: { $gte: week } }),
     User.find().select(userFields).sort({ createdAt: -1 }).limit(5).lean(),
     Listing.find()
-      .select("name visibility createdAt type regularPrice")
+      .select("name visibility createdAt type currency regularPrice")
       .sort({ createdAt: -1 })
       .limit(5)
       .lean(),
@@ -118,7 +118,7 @@ export async function getAdminListings(req, res) {
   const [items, total] = await Promise.all([
     Listing.find(filter)
       .select(
-        "name address description regularPrice type visibility userRef createdAt",
+        "name address description currency regularPrice type visibility userRef createdAt",
       )
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)

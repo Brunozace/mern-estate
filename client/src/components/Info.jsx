@@ -62,7 +62,7 @@ const pages = {
     "Términos y condiciones",
     [
       "Uso del portal",
-      "Doble Gestión Propiedades permite buscar y publicar inmuebles. La consulta de una ficha no reserva la propiedad ni celebra un contrato. Confirma el precio en UF, la disponibilidad, los gastos y las condiciones directamente con el anunciante.",
+      "Doble Gestión Propiedades permite buscar y publicar inmuebles. La consulta de una ficha no reserva la propiedad ni celebra un contrato. Confirma el precio en UF o CLP, la disponibilidad, los gastos y las condiciones directamente con el anunciante.",
     ],
     [
       "Cuentas y publicaciones",
@@ -105,6 +105,12 @@ export default function Info({ path }) {
           <a className="more hover:underline" href="tel:+56999695715">
             <FaPhoneAlt aria-hidden="true" /> +56 9 9969 5715
           </a>
+          <div className="my-4 border-y border-slate-200 py-4">
+            <strong className="mb-2 block text-xl">Richard Oliva</strong>
+            <a className="more hover:underline" href="tel:+56975794007">
+              <FaPhoneAlt aria-hidden="true" /> +56 9 7579 4007
+            </a>
+          </div>
           <div>
             <a className="more max-w-full hover:underline" href="mailto:doblegestionpropiedades@gmail.com">
               <FaEnvelope className="shrink-0" aria-hidden="true" />

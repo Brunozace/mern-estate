@@ -1,8 +1,9 @@
+import { propertyTypes } from '../lib/propertyTypes';
 import { FaBath, FaBed } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 
-const kinds = { house: "Casa", apartment: "Departamento", land: "Terreno" };
+
 export function Photo({ src, alt, priority = false }) {
   const [failed, setFailed] = useState(null);
   return !src || failed === src ? (
@@ -29,7 +30,7 @@ export default function ListingItem({ listing: l }) {
           <div className="operation">
             {[
               l.type === "sale" ? "Venta" : l.type === "rent" ? "Arriendo" : "",
-              kinds[l.propertyType],
+              propertyTypes[l.propertyType],
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -37,13 +38,13 @@ export default function ListingItem({ listing: l }) {
           </div>
           <strong>
             {amount != null
-              ? "UF " + Number(amount).toLocaleString("es-CL")
+              ? (l.currency || "UF") + " " + Number(amount).toLocaleString("es-CL")
               : "Consultar precio"}
             {l.type === "rent" && " / mes"}
           </strong>
           <h3>{l.name}</h3>
           <p>{l.address}</p>
-          {l.propertyType !== "land" && (
+          {!["land", "storage", "warehouse"].includes(l.propertyType) && (
             <div className="specs">
               {l.bedrooms != null && (
                 <span>
