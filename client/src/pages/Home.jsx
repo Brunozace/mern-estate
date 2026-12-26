@@ -12,9 +12,11 @@ import {
 import ListingItem from "../components/ListingItem";
 
 const types = [
-  ["house", "Casas", "Espacios para toda la familia"],
-  ["apartment", "Departamentos", "Vida urbana y conectividad"],
-  ["land", "Terrenos", "Sitios para tu proyecto"],
+  ["house", "Casas", "Espacios para toda la familia", "dg2"],
+  ["apartment", "Departamentos", "Vida urbana y conectividad", "dg3"],
+  ["land", "Terrenos", "Sitios para tu proyecto", "dg4"],
+  ["warehouse", "Galpones", "Talleres y espacios industriales", "galpones"],
+  ["storage", "Bodegas", "Espacios para guardar tus cosas", "bodegas"],
 ];
 const places = [
   "Concepción",
@@ -86,8 +88,6 @@ function Finder() {
               {t}
             </option>
           ))}
-          <option value="storage">Bodegas</option>
-          <option value="warehouse">Galpones</option>
         </select>
       </label>
       <button className="cta">
@@ -228,9 +228,9 @@ export default function Home() {
         <div className="wrap categories">
           <h2>Explorar por tipo de propiedad</h2>
           <div className="tiles">
-            {types.map(([key, label, desc], i) => (
+            {types.map(([key, label, desc, image]) => (
               <Link key={key} to={"/search?propertyType=" + key}>
-                <img src={"/dg" + (i + 2) + ".webp"} alt="" loading="lazy" />
+                <img src={`/${image}.webp`} alt="" loading="lazy" />
                 <div>
                   <h3>{label}</h3>
                   <p>{desc}</p>

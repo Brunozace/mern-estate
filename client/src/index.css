@@ -358,9 +358,19 @@ textarea::placeholder {
   gap: clamp(14px, 1.7vw, 28px);
   margin-top: 24px;
 }
-.tiles,
 .cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 801px) {
+  .tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .tiles a {
+    grid-column: span 2;
+  }
+  .tiles a:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
 }
 .tiles a {
   display: grid;
