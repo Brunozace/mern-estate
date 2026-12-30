@@ -22,7 +22,12 @@ function Site() {
   const admin = /^\/admin(\/|$)/.test(pathname);
   useEffect(() => {
     window.scrollTo(0, 0);
-    updateHead(pathname);
+    // Preserve server-rendered listing metadata while the API is unavailable to crawlers.
+    const canonical = document.querySelector('link[data-seo][rel="canonical"]');
+    const listingPath = pathname.match(/^(\/listing\/[a-f0-9]{24})\/?$/i)?.[1];
+    if (!listingPath || !canonical || new URL(canonical.href).pathname !== listingPath) {
+      updateHead(pathname);
+    }
   }, [pathname]);
   return (
     <>

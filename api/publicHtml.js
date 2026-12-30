@@ -49,7 +49,7 @@ export function publicHtml(app, file) {
     const item = id
       ? await Listing.findOne({ ...visible, _id: id })
           .select(
-            "name description address type imageUrls currency regularPrice discountPrice offer",
+            "name description address type imageUrls currency regularPrice discountPrice offer userRef propertyType bedrooms bathrooms parking furnished createdAt",
           )
           .lean()
       : null;
@@ -73,6 +73,13 @@ export function publicHtml(app, file) {
         (m.indexable ? "index, follow" : "noindex, follow") +
         '">',
     ];
+    if (item) {
+      tags.push(
+        '<script data-seo type="application/json" id="public-listing">' +
+          JSON.stringify(item).replaceAll("<", "\\u003c") +
+          "</script>",
+      );
+    }
     if (m.url)
       tags.push('<link data-seo rel="canonical" href="' + escape(m.url) + '">');
     if (m.indexable) {

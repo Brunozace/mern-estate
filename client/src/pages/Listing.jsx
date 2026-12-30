@@ -35,8 +35,12 @@ const Listing = () => {
       try {
         setContact(false);
         setLoading(true);
-        const res = await fetch(`/api/listing/get/${params.listingId}`);
-        const data = await res.json();
+        const initial = document.getElementById("public-listing");
+        let data = initial && JSON.parse(initial.textContent);
+        if (data?._id !== params.listingId) {
+          const res = await fetch(`/api/listing/get/${params.listingId}`);
+          data = await res.json();
+        }
         if (cancelled) return;
 
         if (data.success === false) {
